@@ -168,7 +168,7 @@ internal static partial class Program {
 
     private static BitmapSource[] RendererSnapshotSources(SkyMapRasterRenderer renderer) {
         const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
-        object owner = renderer;
+        object owner = typeof(SkyMapRasterRenderer).GetField("windowsState", fields)!.GetValue(renderer)!;
         string cacheName = "rasterCache";
         if (OperatingSystem.IsLinux()) {
             owner = typeof(SkyMapRasterRenderer).GetField("portableDrawing", fields)!.GetValue(renderer)!;

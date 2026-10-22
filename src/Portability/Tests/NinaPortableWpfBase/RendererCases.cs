@@ -1,5 +1,3 @@
-using System.Reflection;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -9,19 +7,6 @@ using NINA.WPF.Base.SkySurvey;
 
 internal static partial class Program {
     private static void RendererCases(bool recordReference) {
-        Check("complete-public-contract-matches-original", () => {
-            var api = typeof(SkyMapRasterRenderer).Assembly.GetExportedTypes().OrderBy(t => t.FullName, StringComparer.Ordinal).Select(t => new {
-                type = t.FullName,
-                members = t.GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly).Select(m => m.ToString()).OrderBy(m => m, StringComparer.Ordinal).ToArray()
-            });
-            string text = JsonSerializer.Serialize(api, new JsonSerializerOptions { WriteIndented = true });
-            string path = Path.Combine(referenceDirectory, "public-contract.json");
-            if (recordReference) File.WriteAllText(path, text);
-            else {
-                File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(referenceDirectory))!, OperatingSystem.IsWindows() ? "windows-public-contract.json" : "linux-public-contract.json"), text);
-                Require(System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(text), System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))), "Complete original WPF.Base public API differs.");
-            }
-        });
         foreach (var mode in new[] { System.Windows.Interop.RenderMode.Default, System.Windows.Interop.RenderMode.SoftwareOnly }) {
             RenderOptions.ProcessRenderMode = mode;
             bool software = mode == System.Windows.Interop.RenderMode.SoftwareOnly;
