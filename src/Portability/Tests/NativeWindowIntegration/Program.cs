@@ -23,6 +23,7 @@ if (args.FirstOrDefault() == "--virtual-screen-only") return VirtualScreenCases.
 if (args.FirstOrDefault() == "--ibus-transport") throw new PlatformNotSupportedException("Native IME transport is deferred in the owned X11 profile.");
 if (args.FirstOrDefault() == "--clipboard-peer") return ClipboardCases.Peer(args[1..]);
 if (args.FirstOrDefault() == "--file-dialog-protocol") return FileDialogCases.Run(args[1..]);
+if (args.FirstOrDefault() == "--border-binding-context") return BorderBindingCases.Run(args[1..]);
 if (args.Contains("--clipboard-managed-only", StringComparer.Ordinal)) return ClipboardCases.ManagedSmoke();
 
 var checks = new ConcurrentQueue<Check>();
