@@ -52,7 +52,7 @@ namespace Microsoft.Win32
         {
             CheckPermissionsToShowDialog();
 #if PORTABLE_WPF
-            return this is FileDialog dialog ? dialog.ShowPortableDialog(null) :
+            return this is CommonItemDialog dialog ? dialog.ShowPortableDialog(null) :
                 throw new PlatformNotSupportedException("This common dialog has no portable native capability.");
 #else
 
@@ -120,7 +120,7 @@ namespace Microsoft.Win32
         {
             CheckPermissionsToShowDialog();
 #if PORTABLE_WPF
-            return this is FileDialog dialog ? dialog.ShowPortableDialog(owner) :
+            return this is CommonItemDialog dialog ? dialog.ShowPortableDialog(owner) :
                 throw new PlatformNotSupportedException("This common dialog has no portable native capability.");
 #else
 

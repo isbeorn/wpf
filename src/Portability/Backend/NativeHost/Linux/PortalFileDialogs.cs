@@ -43,7 +43,10 @@ internal sealed class PortalFileDialogs(X11Connection owner) : IDisposable
             Continue(bus.CallAsync(Desktop, DesktopPath, "org.freedesktop.DBus.Properties", "Get", parameters, "(v)", token), reply =>
             {
                 using var boxed = reply.Child(0); using var version = boxed.Unbox();
-                if (version.ReadUInt32() == 0) throw new PlatformNotSupportedException("The desktop file chooser portal is unavailable.");
+                uint portalVersion = version.ReadUInt32();
+                if (portalVersion == 0) throw new PlatformNotSupportedException("The desktop file chooser portal is unavailable.");
+                if (options.Kind == PortableFileDialogKind.Folder && portalVersion < 3)
+                    throw new PlatformNotSupportedException("The desktop file chooser portal cannot select folders; FileChooser version 3 is required.");
                 if (token.IsCancellationRequested) { CancelBeforeRequest(); return; }
                 BeginChooser();
             }, availability: true);
@@ -67,7 +70,7 @@ internal sealed class PortalFileDialogs(X11Connection owner) : IDisposable
             using var chooserOptions = BuildOptions(handle);
             using var parent = GioVariant.String($"x11:{window:X}"); using var title = GioVariant.String(options.Title);
             using var parameters = GioVariant.Tuple(parent, title, chooserOptions);
-            _chooser = Continue(bus.CallAsync(Desktop, DesktopPath, "org.freedesktop.portal.FileChooser", options.Save ? "SaveFile" : "OpenFile", parameters, "(o)"), reply =>
+            _chooser = Continue(bus.CallAsync(Desktop, DesktopPath, "org.freedesktop.portal.FileChooser", options.Kind == PortableFileDialogKind.Save ? "SaveFile" : "OpenFile", parameters, "(o)"), reply =>
             {
                 using var path = reply.Child(0); _actualPath = path.ReadString();
                 if (token.IsCancellationRequested) { Cancel(); return; }
@@ -89,8 +92,9 @@ internal sealed class PortalFileDialogs(X11Connection owner) : IDisposable
             {
                 values.Add("handle_token", GioVariant.String(handle));
                 values.Add("modal", GioVariant.Bool(true));
-                values.Add("current_name", GioVariant.String(options.FileName));
-                if (!options.Save) values.Add("multiple", GioVariant.Bool(options.AllowMultiple));
+                if (options.Kind == PortableFileDialogKind.Folder) values.Add("directory", GioVariant.Bool(true));
+                else values.Add("current_name", GioVariant.String(options.FileName));
+                if (options.Kind != PortableFileDialogKind.Save) values.Add("multiple", GioVariant.Bool(options.AllowMultiple));
                 if (!string.IsNullOrEmpty(options.Directory) && Directory.Exists(options.Directory))
                     values.Add("current_folder", GioVariant.Bytes(Encoding.UTF8.GetBytes(Path.GetFullPath(options.Directory) + "\0")));
                 if (options.Filters.Count != 0)
@@ -160,13 +164,13 @@ internal sealed class PortalFileDialogs(X11Connection owner) : IDisposable
             {
                 response.Require("(ua{sv})");
                 using var codeValue = response.Child(0); uint code = codeValue.ReadUInt32();
-                if (code == 1) { Finish(new(false, Array.Empty<string>(), null)); return; }
+                if (code is 1 or 2) { Finish(new(false, Array.Empty<string>(), null)); return; }
                 if (code != 0) throw new IOException("The native file chooser ended with response " + code + ".");
                 using var results = response.Child(1);
                 using var uris = results.Lookup("uris") ?? throw new InvalidDataException("The native file chooser success response has no uris.");
                 uris.Require("as");
                 if (uris.Count == 0) throw new InvalidDataException("The native file chooser accepted an empty selection.");
-                if ((options.Save || !options.AllowMultiple) && uris.Count != 1) throw new InvalidDataException("The native file chooser returned multiple paths for a single selection.");
+                if ((options.Kind == PortableFileDialogKind.Save || !options.AllowMultiple) && uris.Count != 1) throw new InvalidDataException("The native file chooser returned multiple paths for a single selection.");
                 var paths = new string[uris.Count];
                 for (int index = 0; index < paths.Length; index++)
                 {
@@ -175,10 +179,10 @@ internal sealed class PortalFileDialogs(X11Connection owner) : IDisposable
                         (!string.IsNullOrEmpty(uri.Host) && !string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase)) ||
                         !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment) || uri.LocalPath.Contains('\0') || !Path.IsPathFullyQualified(uri.LocalPath))
                         throw new InvalidDataException("The native file chooser returned a nonlocal URI.");
-                    paths[index] = uri.LocalPath;
+                    paths[index] = options.Kind == PortableFileDialogKind.Folder ? Path.TrimEndingDirectorySeparator(uri.LocalPath) : uri.LocalPath;
                 }
                 int? filterIndex = null;
-                using var filter = results.Lookup("current_filter");
+                using var filter = options.Kind == PortableFileDialogKind.Folder ? null : results.Lookup("current_filter");
                 if (filter != null)
                 {
                     filter.Require("(sa(us))"); using var nameValue = filter.Child(0); string name = nameValue.ReadString();

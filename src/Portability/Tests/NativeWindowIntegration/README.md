@@ -53,7 +53,7 @@ its first failing case.
 | `--owned-input-only` | XKB remapping, Shift/lock snapshots, keypad NumLock, dead/Multi_key compose, supplementary/scalar commits and cancellation through the native decoder and genuine editors. |
 | `--clipboard-only` | Public Clipboard/IDataObject/editor paths, independent selections, Unicode, ownership replacement, PRIMARY isolation, snapshots, validation, cancellation, read-only commands and shutdown. |
 | `--clipboard-manager-only` | Session-only copies/Flush stay prompt with responsive or stalled managers and do not request persistence. |
-| `--file-dialog-protocol <directory>` | Actual Open/Save APIs/native owners against a private protocol-only portal. Accept/cancel/reuse, Unicode paths, filters/multiselect, final Save paths, FileOk veto/exception rollback, focus/modality and malformed/closed-request cleanup. |
+| `--file-dialog-protocol <directory>` | Actual Open/Save/OpenFolder APIs/native owners against a private protocol-only portal. Accept/cancel/reuse, folder accept/cancel/veto/multiselect/invalid-result rollback, portal Response 2 dismissal for Open/Save/Folder, portal-version gating, custom CommonDialog rejection, Unicode paths, filters/multiselect, final Save paths, FileOk veto/exception rollback, focus/modality and malformed/closed-request cleanup. |
 | `--automation-only` | Genuine managed WPF peers, bounds, movement, DPI, focus, close and reopen. This alone does not prove exported AT-SPI. |
 | `--atspi-only` | External busctl tree queries and real bound Button invocation, identity, disable/enable, focus, bounds, Hide/Show, pre-layout access and cleanup. |
 | `--atspi-text-only` | External text/selection/editing protocol backed by an actual TextBox provider. |

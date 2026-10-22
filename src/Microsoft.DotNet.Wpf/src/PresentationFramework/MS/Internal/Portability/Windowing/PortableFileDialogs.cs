@@ -13,9 +13,16 @@ namespace MS.Internal.Portability.Windowing
         Task<PortableFileDialogResult> ShowFileDialogAsync(PortableFileDialogOptions options, CancellationToken cancellationToken);
     }
 
+    internal enum PortableFileDialogKind
+    {
+        Open,
+        Save,
+        Folder,
+    }
+
     internal sealed record PortableFileDialogFilter(string Name, IReadOnlyList<string> Patterns);
 
-    internal sealed record PortableFileDialogOptions(bool Save, string Title, string FileName, string Directory,
+    internal sealed record PortableFileDialogOptions(PortableFileDialogKind Kind, string Title, string FileName, string Directory,
         IReadOnlyList<PortableFileDialogFilter> Filters, int FilterIndex, bool AllowMultiple);
 
     internal sealed record PortableFileDialogResult(bool Accepted, IReadOnlyList<string> Paths, int? FilterIndex);

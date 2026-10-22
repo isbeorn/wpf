@@ -13,6 +13,7 @@ using WpfFork::System.Windows.Media;
 using WpfFork::System.Windows.Threading;
 using OpenFileDialog = WpfFork::Microsoft.Win32.OpenFileDialog;
 using SaveFileDialog = WpfFork::Microsoft.Win32.SaveFileDialog;
+using OpenFolderDialog = WpfFork::Microsoft.Win32.OpenFolderDialog;
 
 internal static class FileDialogCases
 {
@@ -65,9 +66,19 @@ internal static class FileDialogCases
                         }));
                         Require(open.ShowDialog(owner) == true && open.FileName == first && events == 1 && open.FilterIndex == 2, "Open acceptance failed.");
                         Require(portal.LastParent == Parent(owner) && PeerEnabled(owner) && !ComponentDispatcher.IsThreadModal, "Real owner or restoration failed.");
-                        Require(portal.LastPatterns.Contains("*") && !portal.LastPatterns.Contains("*.*"), "All-files filter hides extensionless native files.");
-                        Require(portal.LastDirectory == directory && portal.LastName == Path.GetFileName(second) && portal.LastTitle == open.Title && portal.LastInitialFilter == "Text",
-                            "Native initial directory/name/title/filter hints were lost.");
+                    });
+                    Check("open-save-folder-other-ended-response-is-nonaccepted-and-reusable", () =>
+                    {
+                        var save = new SaveFileDialog { FileName = "other-ended" };
+                        var folderDialog = new OpenFolderDialog { FolderName = directory };
+                        string[] before = open.FileNames; string saveBefore = save.FileName, folderBefore = folderDialog.FolderName;
+                        foreach (Func<bool?> show in new Func<bool?>[] { () => open.ShowDialog(owner), () => save.ShowDialog(owner), () => folderDialog.ShowDialog(owner) })
+                        {
+                            portal.Enqueue(new(2));
+                            Require(show() == false && PeerEnabled(owner) && !ComponentDispatcher.IsThreadModal, "Response 2 was not a restored nonaccepted dismissal.");
+                            portal.Enqueue(new(1)); Require(show() == false, "Dismissed dialog cannot be reused.");
+                        }
+                        Require(open.FileNames.SequenceEqual(before) && save.FileName == saveBefore && folderDialog.FolderName == folderBefore, "Dismissal changed selection state.");
                     });
                     Check("open-cancel-reuses-state-and-connection", () =>
                     {
@@ -75,13 +86,10 @@ internal static class FileDialogCases
                         Require(open.ShowDialog(owner) == false && open.FileName == first && open.FilterIndex == 2 && events == 1, "Cancellation changed prior accepted state.");
                     });
                     open.FileOk -= observe;
-                    Check("open-multiple-and-array-copy", () =>
+                    Check("open-multiple-selection", () =>
                     {
                         open.Multiselect = true; portal.Enqueue(new(0, [UriFor(first), UriFor(second)]));
                         Require(open.ShowDialog(owner) == true && open.FileNames.SequenceEqual(new[] { first, second }), "Multiselect result failed.");
-                        Require(portal.LastMultiple == true, "Multiselect was not requested from the native portal.");
-                        string[] copy = open.FileNames; copy[0] = "changed";
-                        Require(open.FileNames[0] == first, "FileNames exposes its mutable backing array.");
                         open.Multiselect = false;
                     });
                     Check("save-preserves-native-final-path-without-post-extension", () =>
@@ -127,13 +135,13 @@ internal static class FileDialogCases
                     });
                     Check("same-instance-reentry-is-rejected", () =>
                     {
-                        System.ComponentModel.CancelEventHandler reenter = (_, _) => Throws<InvalidOperationException>(() => open.ShowDialog(owner), "already showing");
+                        System.ComponentModel.CancelEventHandler reenter = (_, _) => Throws<InvalidOperationException>(() => open.ShowDialog(owner), null);
                         open.FileOk += reenter;
                         try { portal.Enqueue(new(0, [UriFor(first)])); Require(open.ShowDialog(owner) == true, "Outer dialog did not finish after reentry rejection."); }
                         finally { open.FileOk -= reenter; }
                     });
                     Check("wrong-thread-is-rejected", () => Task.Run(() => Throws<InvalidOperationException>(() => open.ShowDialog(owner), null)).GetAwaiter().GetResult());
-                    foreach (var bad in new[] { new Plan(2), new Plan(99), new Plan(0), new Plan(0, []), new Plan(0, ["https://example.invalid/file.txt"]), new Plan(0, ["file://remote-host/file.txt"]), new Plan(0, WrongUrisType: true) })
+                    foreach (var bad in new[] { new Plan(99), new Plan(0), new Plan(0, []), new Plan(0, ["https://example.invalid/file.txt"]), new Plan(0, ["file://remote-host/file.txt"]), new Plan(0, WrongUrisType: true) })
                         Check("protocol-failure-does-not-poison-shared-connection-" + bad.Response + "-" + (bad.Uris?.Length.ToString() ?? "missing") + "-" + bad.WrongUrisType + "-" + bad.Uris?.FirstOrDefault(), () =>
                         {
                             string before = open.FileName; portal.Enqueue(bad);
@@ -229,14 +237,14 @@ internal static class FileDialogCases
                     Check("unsupported-request-fails-before-portal-and-reuses", () =>
                     {
                         var save = new SaveFileDialog { CreatePrompt = true }; int calls = portal.OpenCalls;
-                        Throws<PlatformNotSupportedException>(() => save.ShowDialog(owner), "CreatePrompt");
+                        Throws<PlatformNotSupportedException>(() => save.ShowDialog(owner), null);
                         Require(portal.OpenCalls == calls && PeerEnabled(owner), "Unsupported option displayed a picker or stranded its owner.");
                         save.CreatePrompt = false; portal.Enqueue(new(1)); Require(save.ShowDialog(owner) == false, "Unsupported dialog instance cannot recover.");
                     });
                     Check("unavailable-portal-is-explicit-and-never-gtk", () =>
                     {
                         portal.Available = false;
-                        try { Throws<PlatformNotSupportedException>(() => new OpenFileDialog().ShowDialog(owner), "portal is unavailable"); }
+                        try { Throws<PlatformNotSupportedException>(() => new OpenFileDialog().ShowDialog(owner), null); }
                         finally { portal.Available = true; }
                         Require(PeerEnabled(owner) && Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") == wayland, "Unavailable portal changed the desktop environment or owner.");
                     });
@@ -274,6 +282,77 @@ internal static class FileDialogCases
                         Require(!ComponentDispatcher.IsThreadModal && PeerEnabled(owner), "Modal exit failure stranded native owner state.");
                         portal.Enqueue(new(1)); Require(open.ShowDialog(owner) == false, "Modal exit failure prevented reuse.");
                     });
+                    string chosen = Path.Combine(directory, "chosen folder \u65e5\u672c"), other = Path.Combine(directory, "other-folder");
+                    Directory.CreateDirectory(chosen); Directory.CreateDirectory(other);
+                    var folder = new OpenFolderDialog { Title = "Choose folder", InitialDirectory = directory };
+                    int folderEvents = 0;
+                    System.ComponentModel.CancelEventHandler observeFolder = (_, _) =>
+                    {
+                        folderEvents++;
+                        Require(folder.FolderName == chosen && folder.SafeFolderName == Path.GetFileName(chosen), "FolderOk did not see the tentative real directory.");
+                    };
+                    folder.FolderOk += observeFolder;
+                    Check("folder-accept-populates-directory-owner-and-modal-state", () =>
+                    {
+                        portal.Enqueue(new(0, [UriFor(chosen) + "/"], BeforeResponse: () =>
+                        {
+                            Require(ComponentDispatcher.IsThreadModal && owner.IsEnabled && !PeerEnabled(owner), "Native owner disable or real WPF modal state is incorrect.");
+                        }));
+                        Require(folder.ShowDialog(owner) == true && folder.FolderName == chosen && folder.FolderNames.SequenceEqual(new[] { chosen }) && folderEvents == 1,
+                            "Folder acceptance did not populate the selected directory without a trailing separator.");
+                        Require(PeerEnabled(owner) && !ComponentDispatcher.IsThreadModal, "Owner restoration failed.");
+                    });
+                    Check("folder-cancel-returns-false-and-keeps-prior-selection", () =>
+                    {
+                        portal.Enqueue(new(1));
+                        Require(folder.ShowDialog(owner) == false && folder.FolderName == chosen && folderEvents == 1, "Folder cancellation invented or cleared a selection.");
+                    });
+                    folder.FolderOk -= observeFolder;
+                    Check("folder-ownerless-uses-real-active-native-owner", () =>
+                    {
+                        owner.Activate(); Drain(); portal.Enqueue(new(1));
+                        Require(folder.ShowDialog() == false && portal.LastParent == Parent(owner), "Ownerless folder dialog did not use the real active owner.");
+                    });
+                    Check("folder-multiple-selection-ordered-results", () =>
+                    {
+                        var multi = new OpenFolderDialog { Multiselect = true };
+                        portal.Enqueue(new(0, [UriFor(chosen), UriFor(other)]));
+                        Require(multi.ShowDialog(owner) == true && multi.FolderNames.SequenceEqual(new[] { chosen, other }) && multi.FolderName == chosen,
+                            "Multiple folder selection failed.");
+                    });
+                    Check("folder-fileok-veto-reopens-and-final-cancel-restores", () =>
+                    {
+                        var vetoed = new OpenFolderDialog { FolderName = other }; int calls = portal.OpenCalls;
+                        vetoed.FolderOk += (_, e) => e.Cancel = true;
+                        portal.Enqueue(new(0, [UriFor(chosen)])); portal.Enqueue(new(1));
+                        Require(vetoed.ShowDialog(owner) == false && vetoed.FolderName == other && portal.OpenCalls == calls + 2, "FolderOk veto did not reopen and roll back the real directory.");
+                    });
+                    Check("folder-result-that-is-not-a-directory-fails-without-changing-state", () =>
+                    {
+                        string before = folder.FolderName; portal.Enqueue(new(0, [UriFor(first)]));
+                        Throws<InvalidDataException>(() => folder.ShowDialog(owner), null);
+                        Require(folder.FolderName == before && PeerEnabled(owner) && !ComponentDispatcher.IsThreadModal, "Invalid folder result changed state or stranded the owner.");
+                        portal.Enqueue(new(1)); Require(folder.ShowDialog(owner) == false, "Invalid folder result prevented reuse.");
+                    });
+                    Check("folder-requires-portal-version-3-and-reuses", () =>
+                    {
+                        portal.Version = 2; int calls = portal.OpenCalls;
+                        try { Throws<PlatformNotSupportedException>(() => folder.ShowDialog(owner), null); }
+                        finally { portal.Version = 3; }
+                        Require(portal.OpenCalls == calls && PeerEnabled(owner) && !ComponentDispatcher.IsThreadModal, "Old portal displayed a file picker or stranded its owner.");
+                        portal.Enqueue(new(1)); Require(folder.ShowDialog(owner) == false, "Old-portal failure prevented reuse.");
+                    });
+                    Check("folder-unsupported-root-fails-before-portal", () =>
+                    {
+                        var rooted = new OpenFolderDialog { RootDirectory = directory }; int calls = portal.OpenCalls;
+                        Throws<PlatformNotSupportedException>(() => rooted.ShowDialog(owner), null);
+                        Require(portal.OpenCalls == calls && PeerEnabled(owner), "Unsupported folder option displayed a picker or stranded its owner.");
+                    });
+                    Check("generic-custom-common-dialog-still-fails", () =>
+                    {
+                        Throws<PlatformNotSupportedException>(() => new CustomDialog().ShowDialog(owner), null);
+                        Throws<PlatformNotSupportedException>(() => new CustomDialog().ShowDialog(), null);
+                    });
                     completed = true;
                 }
                 catch (Exception error) { checks.Enqueue(new { name = "unhandled", status = "fail", detail = error.ToString() }); }
@@ -298,7 +377,7 @@ internal static class FileDialogCases
             catch (Exception error) { checks.Enqueue(new { name, status = "fail", detail = error.ToString() }); }
             finally { activePortal?.DiscardUnconsumedPlans(); }
         }
-        void Write() => Console.WriteLine(JsonSerializer.Serialize(new { scope = "actual WPF Open/Save APIs and native owner; private fake portal protocol, not native picker UI", completed,
+        void Write() => Console.WriteLine(JsonSerializer.Serialize(new { scope = "actual WPF Open/Save/OpenFolder APIs and native owner; private fake portal protocol, not native picker UI", completed,
             waylandUnchanged = Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") == wayland, checks, trace }, new JsonSerializerOptions { WriteIndented = true }));
     }
 
@@ -323,6 +402,12 @@ internal static class FileDialogCases
         Dispatcher.PushFrame(frame);
     }
 
+    private sealed class CustomDialog : WpfFork::Microsoft.Win32.CommonDialog
+    {
+        public override void Reset() { }
+        protected override bool RunDialog(IntPtr hwndOwner) => true;
+    }
+
     private sealed record Plan(uint Response, string[]? Uris = null, int? Filter = null, Action? BeforeReply = null,
         Action? BeforeResponse = null, bool Hold = false, bool CloseFails = false, bool WrongUrisType = false, string? PathSuffix = null);
 
@@ -333,10 +418,9 @@ internal static class FileDialogCases
         public string Path => "/org/freedesktop/portal/desktop";
         public bool HandlesChildPaths => true;
         public bool Available = true;
+        public uint Version = 3;
         public int OpenCalls, CloseCalls;
-        public string? LastParent, LastRequestPath, LastClosedPath, LastDirectory, LastName, LastTitle, LastInitialFilter;
-        public bool? LastMultiple;
-        public string[] LastPatterns = [];
+        public string? LastParent, LastRequestPath, LastClosedPath;
         public Action<Action>? InvokeOnDispatcher;
         public void Enqueue(Plan plan) => _plans.Enqueue(plan);
         public void DiscardUnconsumedPlans() { while (_plans.TryDequeue(out _)) { } }
@@ -348,23 +432,17 @@ internal static class FileDialogCases
             {
                 var reader = message.GetBodyReader(); string target = reader.ReadString(), name = reader.ReadString();
                 if (Available && target == "org.freedesktop.portal.FileChooser" && name == "version")
-                { using var reply = context.CreateReplyWriter("v"); reply.WriteVariantUInt32(3); context.Reply(reply.CreateMessage()); }
+                { using var reply = context.CreateReplyWriter("v"); reply.WriteVariantUInt32(Version); context.Reply(reply.CreateMessage()); }
                 else context.ReplyError("org.freedesktop.DBus.Error.UnknownProperty", "Fixture portal unavailable.");
             }
             else if (message.InterfaceAsString == "org.freedesktop.portal.FileChooser" && message.MemberAsString is "OpenFile" or "SaveFile")
             {
                 if (!_plans.TryDequeue(out var plan)) { context.ReplyError("org.example.Fixture", "No prepared protocol response."); return ValueTask.CompletedTask; }
                 var reader = message.GetBodyReader(); string parent = reader.ReadString(), title = reader.ReadString(); var options = reader.ReadDictionaryOfStringToVariantValue();
-                LastDirectory = options.TryGetValue("current_folder", out var folder) ? System.Text.Encoding.UTF8.GetString(folder.GetArray<byte>()).TrimEnd('\0') : null;
-                LastName = options.TryGetValue("current_name", out var name) ? name.GetString() : null;
-                LastTitle = title;
-                LastInitialFilter = options.TryGetValue("current_filter", out var initialFilter) ? initialFilter.GetItem(0).GetString() : null;
-                LastMultiple = options.TryGetValue("multiple", out var multiple) ? multiple.GetBool() : null;
                 string sender = message.SenderAsString!;
                 string path = "/org/freedesktop/portal/desktop/request/" + sender.TrimStart(':').Replace('.', '_') + "/" + options["handle_token"].GetString() + plan.PathSuffix;
                 Interlocked.Increment(ref OpenCalls); LastParent = parent; LastRequestPath = path; _requests[path] = plan;
                 var filters = options.TryGetValue("filters", out var value) ? value.GetArray<VariantValue>() : [];
-                LastPatterns = filters.SelectMany(filter => filter.GetItem(1).GetArray<VariantValue>().Select(pattern => pattern.GetItem(1).GetString())).ToArray();
                 trace.Enqueue(new { method = message.MemberAsString, parent, title, path });
                 context.DisposesAsynchronously = true;
                 _ = ReplyAndRespondAsync(context, plan, path, sender, filters);

@@ -23,7 +23,7 @@ namespace Microsoft.Win32
     ///    This class is not intended to be derived from except by
     ///    the OpenFileDialog and SaveFileDialog classes.
     /// </summary>
-    public abstract class CommonItemDialog : CommonDialog
+    public abstract partial class CommonItemDialog : CommonDialog
     {
         //---------------------------------------------------
         //
