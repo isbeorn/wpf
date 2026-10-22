@@ -15,8 +15,12 @@ clipboard exchange and sequence file-dialog outcomes pass on final5 and retain
 that publication scope. The subsequent real GNOME/Xorg run passes actual
 96/120/96-DPI rendering/input transitions, reversible numeric editing and
 populated-menu keyboard/focus restoration on the selected single monitor.
-Linux resource calibration and the eight-hour workload remain open. The launch checkpoint
-records the exact evidence and limitations for each result.
+The subsequent Linux calibration stopped after an unhandled Insert-key crash in
+the Windows text-services capability probe. Ordinary keyboard editing and the
+remaining selected NINA workflow gaps take priority; calibration and the
+eight-hour workload are held until that functional review is resolved. Earlier
+passes retain their exact publication scope. The launch checkpoint records the
+evidence and limitations for each result.
 General WPF features
 unused by NINA, native IME and further accessibility qualification are deferred.
 The historical implementation notes at the end retain their original scope.

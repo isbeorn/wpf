@@ -88,10 +88,28 @@ Windows working set/private commit and approximate managed counters retain their
 hardware, layout and mixed-build scope. They do not establish Linux memory
 budgets or exhaustive native allocation behavior.
 
+The subsequent Linux calibration is incomplete. The original application exits
+with an unhandled `NullReferenceException` through
+`TextServicesLoader.TIPsWantToRun -> ServicesInstalled ->
+TextEditorTyping.OnToggleInsert`. Six idle samples and 19 active samples remain;
+there is no active stop, recovery block or normal-close result. Root verified
+the 333 App-side evidence pins and 46 collector evidence pins in the
+[crash verification](../../artifacts/portability/current/nina/resource-run06-preparation-20261022-1/root-crash-verification.json).
+
+The user has prioritized functional readiness before longer tests. Repairing
+ordinary Insert/overwrite editing, resolving the observable outcomes of six
+binding-warning families and refreshing affected selected NINA workflows come
+first. Earlier component and application passes keep their publication scopes;
+they do not establish that every required screen works. The
+[functional audit](../../artifacts/portability/current/nina/functional-readiness-audit-20261022-1/AUDIT.md)
+lists those scopes and gaps; its suggestion to finish the active calibration is
+superseded by this crash.
+
 The eight-hour coordinator has passed its finite regression and mutation
-controls, but the real run has not executed. Remaining gates are Linux calibration,
-measured resource acceptance and sustained operation with actual responsiveness,
-cancellation, recovery and relaunch evidence. The
+controls, but the real run has not executed. Linux calibration, measured resource
+acceptance and sustained operation remain held until the functional review is
+resolved. They still require actual responsiveness, cancellation, recovery and
+relaunch evidence. The
 [active launch checkpoint](nina-launch-plan.md#active-checkpoint)
 records the current evidence and remaining work. Native IME, further
 accessibility, unused WPF, real hardware, ARM64 and macOS remain deferred or

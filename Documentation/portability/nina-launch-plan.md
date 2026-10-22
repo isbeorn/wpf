@@ -48,6 +48,14 @@ simulator-only NINA shell runs on Ubuntu 22.04 GNOME/X11 and GNOME/XWayland; thi
 full-WPF or production-device qualification. The accepted RGB48 timing exception
 stands and further RGB48 deadline optimization is canceled.
 
+The current priority is functional readiness before longer tests, as directed by
+the user. The Linux resource calibration stopped after an actual unhandled
+Insert-key/text-services crash. Fix ordinary editing first, then give the six
+observed binding-warning families an observable disposition and refresh affected
+selected NINA workflows where earlier publication evidence is insufficient.
+The eight-hour test has not started and remains held. Startup, package checks
+and earlier workflow passes do not establish that everything else works.
+
 The user approved a single-monitor first Phase 5 profile on 22 October because
 only this Linux VM is available. Physical multi-monitor qualification is deferred
 and remains explicitly unqualified. Other Phase 5 requirements and existing
@@ -208,6 +216,24 @@ produced a timed resource result. A later owner-receipt timeout also preceded
 sampling. Owner receipts now publish directly, with semantic review afterward.
 These collector checks do not complete Linux calibration or the eight-hour gate.
 
+The next actual calibration stops with the original NINA application exiting
+`-6`. Its unhandled `NullReferenceException` reaches
+`TextServicesLoader.TIPsWantToRun -> ServicesInstalled ->
+TextEditorTyping.OnToggleInsert` from native keyboard input. The recorded local
+time is 02:35:40.6148 on 22 October, equivalent to 00:35:40.6148 UTC. A Framing
+"No focal length was specified" error precedes it by 5.6912 seconds; temporal
+adjacency does not establish causality or identify the input source.
+
+The collector retains six idle samples over 300 seconds and 19 active samples
+through 1,080 seconds, with no active stop or recovery block. The allocator
+observer retains 48 rows and no terminal record. Application, supervisor and
+caller are absent. No new normal-close carry is promoted and no successor
+application or eight-hour run starts. The old desktop session binding is stale.
+Root verified 333 App-side evidence pins and 46 collector evidence pins in
+`current/nina/resource-run06-preparation-20261022-1/root-crash-verification.json`.
+Raw stdout, stderr, NINA logs, exit and collector interruption remain preserved.
+This is an incomplete calibration, not a resource pass or a numerical budget.
+
 The matched Windows resource reference has completed five image-loaded idle
 minutes, ten active warmup minutes, fifteen active steady minutes and five
 passive recovery minutes. The original RANDOM simulator uses 640 x 480 Gray16
@@ -237,11 +263,27 @@ science closure. These scope differences remain explicit in `reference-summary.j
 This completes the reference measurement, not Linux calibration, an accepted
 numerical memory budget or the eight-hour resource gate.
 
-Remaining release work is Linux resource calibration, acceptance grounded in the
-measured results and the actual eight-hour workload with responsiveness,
-cancellation, recovery and relaunch evidence. The short Xorg desktop pass does
-not complete those gates. Fixed-DPI Xvfb results do not replace the actual desktop
-proof above. Native Wayland, native IME, further accessibility,
+Remaining work starts with the Insert/overwrite crash and a short functional
+review of the accepted NINA view groups. The six warning families concern
+UnitTextBox brush attachment/recovery, Sequence root ShowDetails, FlatWizard
+viewport bindings, flat-panel GainInput, altitude annotation alignment and an
+unattributed null Uri. Source mismatches alone establish neither harmlessness
+nor a port-only defect. Use observable affected controls and matched states to
+resolve them, repairing supported required defects. See
+`current/nina/functional-readiness-audit-20261022-1/AUDIT.md` for the pass/open
+matrix and original evidence scopes. Its instruction to finish the active
+calibration is superseded by the crash above.
+
+Refresh capture/save/reload, annotation/cancel/recovery, paired Framing controls,
+sequence editing/execution, clipboard/pickers, profile/settings and
+theme/language only where continuity does not justify earlier-family evidence.
+This does not require requalifying all 196 inventoried XAML paths or deferred
+general WPF. After that functional review, complete Linux calibration, acceptance
+grounded in measured results and the actual eight-hour workload with
+responsiveness, cancellation, recovery and relaunch evidence. Longer resource
+testing remains held until then. The short Xorg desktop pass does not complete
+those gates. Fixed-DPI Xvfb results do not replace the actual desktop proof above.
+Native Wayland, native IME, further accessibility,
 unused WPF capabilities, real equipment,
 ARM64 and macOS retain their recorded exclusions or deferrals.
 
