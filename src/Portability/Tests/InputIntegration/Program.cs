@@ -29,6 +29,15 @@ return failure == null ? 0 : 1;
 void Exercise()
 {
     Run("dispatcher-owned-input-manager", () => Require(ReferenceEquals(InputManager.Current, InputManager.Current), "InputManager was not dispatcher-owned."));
+    Run("input-method-state-subscription-lifetime", () =>
+    {
+        var method = InputMethod.Current;
+        InputMethodStateChangedEventHandler handler = (_, _) => { };
+        method.StateChanged += handler;
+        method.StateChanged -= handler;
+        method.StateChanged += handler;
+        method.StateChanged -= handler;
+    });
     Run("culture-input-language-and-event-subscription", () =>
     {
         var languages = InputLanguageManager.Current;

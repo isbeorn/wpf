@@ -50,7 +50,8 @@ stands and further RGB48 deadline optimization is canceled.
 
 The current priority is functional readiness before longer tests, as directed by
 the user. The Linux resource calibration stopped after an actual unhandled
-Insert-key/text-services crash. Fix ordinary editing first, then give the six
+Insert-key/text-services crash. Finish verifying the ordinary-editing repair in
+the packaged application first, then give the six
 observed binding-warning families an observable disposition and refresh affected
 selected NINA workflows where earlier publication evidence is insufficient.
 The eight-hour test has not started and remains held. Startup, package checks
@@ -234,6 +235,21 @@ Root verified 333 App-side evidence pins and 46 collector evidence pins in
 Raw stdout, stderr, NINA logs, exit and collector interruption remain preserved.
 This is an incomplete calibration, not a resource pass or a numerical budget.
 
+The focused source repair makes the existing portable text-services capability
+cache report Windows TSF as unavailable. The original Windows probe, locking and
+cache behavior are preserved. Before the repair, both a real Insert report into
+a focused, source-attached TextBox and public InputMethod state subscription
+reproduce the same registry failure on Ubuntu. After the repair, insert,
+overwrite and return to insert preserve the exact editor text, two-way model
+value and focus through both the key gesture and public ToggleInsert command.
+All eight selected short Ubuntu input scenarios pass, including the 37-check
+Core pipeline, Unicode commits and existing managed-preedit regressions. An
+independent correctness review finds no issue. Evidence is in
+`current/nina/toggle-insert-20261022-1/`.
+This is a source/component result. A successor production package and original
+NINA replay are still required; the previously published final7 package retains
+the crash. Native IME support and resource qualification are not claimed.
+
 The matched Windows resource reference has completed five image-loaded idle
 minutes, ten active warmup minutes, fifteen active steady minutes and five
 passive recovery minutes. The original RANDOM simulator uses 640 x 480 Gray16
@@ -263,7 +279,7 @@ science closure. These scope differences remain explicit in `reference-summary.j
 This completes the reference measurement, not Linux calibration, an accepted
 numerical memory budget or the eight-hour resource gate.
 
-Remaining work starts with the Insert/overwrite crash and a short functional
+Remaining work starts with the packaged Insert/overwrite replay and a short functional
 review of the accepted NINA view groups. The six warning families concern
 UnitTextBox brush attachment/recovery, Sequence root ShowDetails, FlatWizard
 viewport bindings, flat-panel GainInput, altitude annotation alignment and an

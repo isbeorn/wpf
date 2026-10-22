@@ -96,8 +96,10 @@ there is no active stop, recovery block or normal-close result. Root verified
 the 333 App-side evidence pins and 46 collector evidence pins in the
 [crash verification](../../artifacts/portability/current/nina/resource-run06-preparation-20261022-1/root-crash-verification.json).
 
-The user has prioritized functional readiness before longer tests. Repairing
-ordinary Insert/overwrite editing, resolving the observable outcomes of six
+The user has prioritized functional readiness before longer tests. The focused
+Insert/overwrite source repair passes eight short Ubuntu input scenarios; the
+production-package and original NINA replay remain pending. Completing that
+verification, resolving the observable outcomes of six
 binding-warning families and refreshing affected selected NINA workflows come
 first. Earlier component and application passes keep their publication scopes;
 they do not establish that every required screen works. The

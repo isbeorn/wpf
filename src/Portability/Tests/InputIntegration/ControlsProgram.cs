@@ -84,6 +84,50 @@ var thread = new Thread(() =>
         root.UpdateLayout();
         var caret = FindVisual(root, "CaretElement") ?? throw new InvalidOperationException("The actual TextBox caret did not attach to the AdornerDecorator.");
         if (!ReferenceEquals(PresentationSource.FromVisual(caret), source)) throw new InvalidOperationException("The managed caret did not retain the actual presentation source.");
+        if (args.Contains("--toggle-insert"))
+        {
+            int toggles = 0;
+            box.AddHandler(CommandManager.PreviewExecutedEvent, new ExecutedRoutedEventHandler((_, e) =>
+            {
+                if (e.Command == EditingCommands.ToggleInsert) toggles++;
+            }));
+            foreach (bool keyGesture in new[] { true, false })
+            {
+                box.Text = "abcd";
+                box.CaretIndex = 1;
+                Commit('x');
+                Exact("axbcd");
+                Toggle();
+                Commit('y');
+                Exact("axycd");
+                Toggle();
+                Commit('z');
+                Exact("axyzcd");
+                Console.WriteLine($"PASS focused TextBox insert/overwrite/insert text and binding keyGesture={keyGesture}");
+
+                void Toggle()
+                {
+                    if (keyGesture)
+                    {
+                        host.Report(new RawKeyboardInputReport(source, InputMode.Foreground, 1, RawKeyboardActions.KeyDown, 0, true, false, KeyInterop.VirtualKeyFromKey(Key.Insert), IntPtr.Zero));
+                        host.Report(new RawKeyboardInputReport(source, InputMode.Foreground, 2, RawKeyboardActions.KeyUp, 0, true, false, KeyInterop.VirtualKeyFromKey(Key.Insert), IntPtr.Zero));
+                    }
+                    else
+                    {
+                        if (!EditingCommands.ToggleInsert.CanExecute(null, box)) throw new InvalidOperationException("Focused TextBox rejected ToggleInsert.");
+                        EditingCommands.ToggleInsert.Execute(null, box);
+                    }
+                }
+                void Exact(string expected)
+                {
+                    if (box.Text != expected || model.Value != expected || !ReferenceEquals(Keyboard.FocusedElement, box))
+                        throw new InvalidOperationException($"ToggleInsert text/focus mismatch: expected={expected}, text={box.Text}, model={model.Value}.");
+                }
+            }
+            if (toggles != 4) throw new InvalidOperationException($"Expected four actual ToggleInsert command routes, observed {toggles}.");
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+            return;
+        }
         if (args.Contains("--managed-preedit"))
         {
             ManagedPreeditChecks.Run(host, source, box, root, args.Single(value => value.StartsWith("--font=", StringComparison.Ordinal))[7..]);

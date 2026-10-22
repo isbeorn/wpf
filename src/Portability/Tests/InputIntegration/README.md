@@ -15,8 +15,11 @@ Behavior checklist:
 - Rejection of foreign, disposed and unattached source mappings, cross-thread use and disposed providers.
 - Inactive-source report isolation and cleanup when host capture release throws.
 - Legacy BMP character reports plus atomic well-formed UTF-16 committed strings, through real composition events, TextBox editing and two-way binding.
+- Insert key gestures and ToggleInsert commands on a focused TextBox, with actual insert/overwrite/insert text and two-way binding, plus InputMethod state subscription add/remove lifetime.
 
 The test hosts implement a managed host contract. They do not qualify native focus, X11 capture, native coordinate mapping or native committed-text delivery. The separate native host fixture owns those checks. Dead-key character reports, native IME-client integration, native accessibility export and Windows Alt-numpad input remain explicit unsupported boundaries. Managed accessibility peers and identifier metadata are exercised separately below.
+
+Pass `--toggle-insert` to the controls fixture to run the focused Insert-key and ToggleInsert regression. It reports real key input through the registered provider and executes the public command on the same source-attached TextBox.
 
 Run from `src/Portability` with SDK 10.0.401:
 
