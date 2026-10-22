@@ -6,6 +6,10 @@ further accessibility qualification and native IME are later work. The earlier
 ordering that deferred NINA.Image until all WPF gates finished is superseded.
 Everything remains local on `codex/nina-cross-platform`.
 
+The [22 October handover](handover-2026-10-22.md) summarizes the current source,
+installed-build gap, completed evidence, remaining work and resume order after
+the Insert-key repair.
+
 The implementation keeps real WPF controls and NINA application logic, with an
 owned Linux layer supplying the operating-system services underneath. The
 component overview below distinguishes that project code from retained libraries.
