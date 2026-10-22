@@ -496,3 +496,41 @@
          }
  
          private void SystemEvents_DisplaySettingsChanged(object sender, EventArgs e) {
+--- a/NINA/ViewModel/OptionsVM.cs
++++ b/NINA/ViewModel/OptionsVM.cs
+@@ -442,7 +442,7 @@ namespace NINA.ViewModel {
+             var diag = new OpenFolderDialog();
+             diag.FolderName = ActiveProfile.ImageFileSettings.FilePath;
+             if (diag.ShowDialog() == true) {
+-                ActiveProfile.ImageFileSettings.FilePath = diag.FolderName + "\\";
++                ActiveProfile.ImageFileSettings.FilePath = diag.FolderName + Path.DirectorySeparatorChar;
+             }
+         }
+         [RelayCommand]
+@@ -463,7 +463,7 @@ namespace NINA.ViewModel {
+             var diag = new OpenFolderDialog();
+             diag.InitialDirectory = ActiveProfile.SequenceSettings.DefaultSequenceFolder;
+             if (diag.ShowDialog() == true) {
+-                ActiveProfile.SequenceSettings.DefaultSequenceFolder = diag.FolderName + "\\";
++                ActiveProfile.SequenceSettings.DefaultSequenceFolder = diag.FolderName + Path.DirectorySeparatorChar;
+             }
+ 
+         }
+@@ -472,7 +472,7 @@ namespace NINA.ViewModel {
+             var diag = new OpenFolderDialog();
+             diag.InitialDirectory = ActiveProfile.SequenceSettings.SequencerTargetsFolder;
+             if (diag.ShowDialog() == true) {
+-                ActiveProfile.SequenceSettings.SequencerTargetsFolder = diag.FolderName + "\\";
++                ActiveProfile.SequenceSettings.SequencerTargetsFolder = diag.FolderName + Path.DirectorySeparatorChar;
+             }
+ 
+         }
+@@ -481,7 +481,7 @@ namespace NINA.ViewModel {
+             var diag = new OpenFolderDialog();
+             diag.InitialDirectory = ActiveProfile.SequenceSettings.SequencerTemplatesFolder;
+             if (diag.ShowDialog() == true) {
+-                ActiveProfile.SequenceSettings.SequencerTemplatesFolder = diag.FolderName + "\\";
++                ActiveProfile.SequenceSettings.SequencerTemplatesFolder = diag.FolderName + Path.DirectorySeparatorChar;
+ 
+             }
+         }

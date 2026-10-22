@@ -223,5 +223,28 @@
         "after": "            if (OperatingSystem.IsWindows()) {\n                SystemEvents.DisplaySettingsChanged += SystemEvents_DisplaySettingsChanged;\n            }"
       }
     ]
+  },
+  {
+    "path": "NINA/ViewModel/OptionsVM.cs",
+    "inputSha256": "0AD60E7439FFB75C2A1270FD029F02429FD94AA7E6E94E9C8C1891C666D0CF29",
+    "outputSha256": "2EC36DDAFD6CE69AE526DE4F2939A2B502EE345C9B9B03777FAEAB8942F56F2F",
+    "edits": [
+      {
+        "before": "                ActiveProfile.ImageFileSettings.FilePath = diag.FolderName + \"\\\\\";",
+        "after": "                ActiveProfile.ImageFileSettings.FilePath = diag.FolderName + Path.DirectorySeparatorChar;"
+      },
+      {
+        "before": "                ActiveProfile.SequenceSettings.DefaultSequenceFolder = diag.FolderName + \"\\\\\";",
+        "after": "                ActiveProfile.SequenceSettings.DefaultSequenceFolder = diag.FolderName + Path.DirectorySeparatorChar;"
+      },
+      {
+        "before": "                ActiveProfile.SequenceSettings.SequencerTargetsFolder = diag.FolderName + \"\\\\\";",
+        "after": "                ActiveProfile.SequenceSettings.SequencerTargetsFolder = diag.FolderName + Path.DirectorySeparatorChar;"
+      },
+      {
+        "before": "                ActiveProfile.SequenceSettings.SequencerTemplatesFolder = diag.FolderName + \"\\\\\";",
+        "after": "                ActiveProfile.SequenceSettings.SequencerTemplatesFolder = diag.FolderName + Path.DirectorySeparatorChar;"
+      }
+    ]
   }
 ]
