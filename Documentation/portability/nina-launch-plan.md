@@ -6,9 +6,12 @@ further accessibility qualification and native IME are later work. The earlier
 ordering that deferred NINA.Image until all WPF gates finished is superseded.
 Everything remains local on `codex/nina-cross-platform`.
 
-The [22 October handover](handover-2026-10-22.md) summarizes the current source,
-installed-build gap, completed evidence, remaining work and resume order after
-the Insert-key repair.
+Start with the [27 October engineering handover](handover-2026-10-27.md) for the
+current source/package/application status, environment, unfinished working tree
+and resume order. Final8 already qualifies the original NINA Insert replay;
+family12 production and ordinary consumer runs have finished, with further
+integration qualification open. The [22 October handover](handover-2026-10-22.md)
+and dated checkpoints below retain historical scope and continuation notes.
 
 The implementation keeps real WPF controls and NINA application logic, with an
 owned Linux layer supplying the operating-system services underneath. The
