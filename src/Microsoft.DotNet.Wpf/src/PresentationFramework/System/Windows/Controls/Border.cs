@@ -404,6 +404,9 @@ namespace System.Windows.Controls
                     {
                         pen = new Pen
                         {
+                            // Render-only pen: must not become an inheritance context of the (possibly bound) BorderBrush.
+                            // Set before Brush so AddInheritanceContext never records this pen as an owner.
+                            CanBeInheritanceContext = false,
                             Brush = borderBrush
                         };
 
@@ -469,6 +472,8 @@ namespace System.Windows.Controls
                             {
                                 pen = new Pen
                                 {
+                                    // See LeftPenCache initializer.
+                                    CanBeInheritanceContext = false,
                                     Brush = borderBrush
                                 };
 
@@ -503,6 +508,8 @@ namespace System.Windows.Controls
                             {
                                 pen = new Pen
                                 {
+                                    // See LeftPenCache initializer.
+                                    CanBeInheritanceContext = false,
                                     Brush = borderBrush
                                 };
                                 if (useLayoutRounding)
@@ -536,6 +543,8 @@ namespace System.Windows.Controls
                             {
                                 pen = new Pen
                                 {
+                                    // See LeftPenCache initializer.
+                                    CanBeInheritanceContext = false,
                                     Brush = borderBrush
                                 };
                                 if (useLayoutRounding)

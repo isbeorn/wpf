@@ -20,7 +20,7 @@ namespace Microsoft.Win32
     ///  Represents a common dialog box that allows the user to open one or more folder(s). 
     ///  This class cannot be inherited.
     /// </summary>
-    public sealed class OpenFolderDialog : CommonItemDialog
+    public sealed partial class OpenFolderDialog : CommonItemDialog
     {
         //---------------------------------------------------
         //

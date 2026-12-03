@@ -130,7 +130,12 @@ namespace MS.Internal
                 {
                     if (s_servicesInstalled == InstallState.Unknown)
                     {
+#if PORTABLE_WPF
+                        // Portable text input does not use Windows TSF.
+                        s_servicesInstalled = InstallState.NotInstalled;
+#else
                         s_servicesInstalled = TIPsWantToRun() ? InstallState.Installed : InstallState.NotInstalled;
+#endif
                     }
                 }
 
