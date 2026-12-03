@@ -1,3 +1,58 @@
+# Knowledge Retrieval
+
+Treat `knowledge/` as the authoritative engineering knowledge base.
+
+**Retrieve information on demand. Never preload the entire vault.**
+
+1. Determine which knowledge domains are relevant to the current task.
+2. Search filenames and paths first to identify candidate documents.
+3. Use `knowledge/INDEX.md` for navigation when the relevant location is unclear.
+4. Search document contents with targeted `rg` queries when necessary.
+5. Read only relevant documents or sections. Follow links selectively.
+6. Stop retrieving once sufficient information is available.
+7. Reuse retrieved context instead of repeatedly reading the same documents.
+
+Prefer narrow searches over broad scans. Do not load unrelated documents or
+entire directories. Retrieve background information only for a clear task need.
+
+# Engineering Discipline
+
+- Consult relevant knowledge before you design or implement behavior.
+- Prefer validated and reviewed information over preliminary research.
+- Never invent measurements, game constants or unsupported claims.
+- Identify missing knowledge and research requirements.
+- Define measurable acceptance criteria and validation tests.
+- Keep facts separate from implementation decisions.
+- Update affected knowledge documents when requirements or models change.
+- Avoid duplication of information already documented elsewhere.
+
+**Core principle:** Retrieval must be targeted and proportional to the task.
+Each feature or asset must link requirements, sources and measurable validation criteria.
+
+# Knowledge base conventions
+
+- Use ASD-STE100 for authored engineering text.
+- Use Markdown and Obsidian `[[links]]`. Give each document one focused topic and a descriptive filename.
+- Number topic documents as `NN - Topic.md` within each numbered domain.
+  Keep `knowledge/INDEX.md` as the navigation entry. Keep four-digit numbers for ADRs.
+  Preserve assigned numbers when you add later documents.
+- Cite sources. Mark **fact**, **assumption** and **approximation**. State limitations and uncertainties.
+- Set front-matter `status` to `draft`, `reviewed`, `validated` or `deprecated`.
+- Link assets to their design and validation documents.
+- Put new engineering decisions in `knowledge/05 - Decisions/` as numbered ADRs.
+  Follow the structure of the existing ADRs. Preserve superseded decisions as deprecated records.
+- Keep executable tests and implementation code outside `knowledge/`.
+- Use the maintenance procedure in `knowledge/00 - Project/04 - Knowledge maintenance.md`
+  when you change knowledge structure, evidence status or historical records.
+
+# Current work control
+
+The user paused WPF/NINA implementation on 3 December 2026.
+Documentation and knowledge reconstruction are authorized.
+Resume implementation, builds, application probes and resource workloads only
+after a new user instruction. Read the current state in
+`knowledge/00 - Project/02 - Current engineering state.md` when work resumes.
+
 # Windows host safeguards, 21 October 2026
 
 The user restored Windows after Explorer, Start and Task Manager failed with

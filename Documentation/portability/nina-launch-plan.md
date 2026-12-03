@@ -1,5 +1,9 @@
 # NINA launch priority, 21 October 2026
 
+Current engineering knowledge is in [knowledge/INDEX.md](../../knowledge/INDEX.md).
+Implementation is paused at the user's request of 3 December 2026.
+This ledger retains historical scope and evidence. Use the knowledge base for current work and decisions.
+
 The user resumed work and prioritized NINA's required components and a usable
 Linux x64 launch. General WPF capabilities that NINA does not currently use,
 further accessibility qualification and native IME are later work. The earlier
